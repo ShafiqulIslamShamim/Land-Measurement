@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Land Measurement</string>
+    <string name="shortcut_main_screen">Open Main Screen</string>
+    <string name="shortcut_settings">Open Settings</string>
+</resources>

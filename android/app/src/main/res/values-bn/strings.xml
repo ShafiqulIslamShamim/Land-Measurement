@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">জমি পরিমাপ</string>
+    <string name="shortcut_main_screen">মূল স্ক্রিন খুলুন</string>
+    <string name="shortcut_settings">সেটিংস খুলুন</string>
+</resources>

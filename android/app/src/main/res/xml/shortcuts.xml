@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="open_settings"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_settings"
+        android:shortcutShortLabel="@string/shortcut_settings"
+        android:shortcutLongLabel="@string/shortcut_settings">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.shamim.landmeasurement"
+            android:targetClass="com.shamim.landmeasurement.MainActivity">
+            <extra
+                android:name="route"
+                android:value="settings" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="open_main"
+        android:enabled="true"
+        android:icon="@drawable/ic_shortcut_main"
+        android:shortcutShortLabel="@string/shortcut_main_screen"
+        android:shortcutLongLabel="@string/shortcut_main_screen">
+        <intent
+            android:action="android.intent.action.VIEW"
+            android:targetPackage="com.shamim.landmeasurement"
+            android:targetClass="com.shamim.landmeasurement.MainActivity">
+            <extra
+                android:name="route"
+                android:value="main" />
+        </intent>
+        <categories android:name="android.shortcut.conversation" />
+    </shortcut>
+</shortcuts>
