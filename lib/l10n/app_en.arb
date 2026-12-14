@@ -380,6 +380,7 @@
   "@update_newer_version_available": {"placeholders": {"version": {"type": "String"}, "store": {"type": "String"}}},
   "update_unexpected_error": "Something went wrong while checking for updates. Please try again later.",
   "number_error": "Error",
+  "calculation_error": "The calculation could not be completed. Please check your input.",
   "default_language_display": "Default",
   "unit_inch": "Inch",
   "unit_foot": "Foot",

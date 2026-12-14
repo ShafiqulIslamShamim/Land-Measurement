@@ -936,6 +936,9 @@ class AppLocalizationsBn extends AppLocalizations {
   String get number_error => 'ত্রুটি';
 
   @override
+  String get calculation_error => 'হিসাবটি সম্পন্ন করা যায়নি। অনুগ্রহ করে ইনপুট পরীক্ষা করুন।';
+
+  @override
   String get default_language_display => 'ডিফল্ট (Default)';
 
   @override

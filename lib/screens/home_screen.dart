@@ -4,6 +4,8 @@ import '../controllers/locale_controller.dart';
 import '../controllers/theme_controller.dart';
 import '../l10n/app_localizations.dart';
 import '../l10n/l10n_ext.dart';
+import '../services/custom_units_service.dart';
+import '../services/history_service.dart';
 import '../theme/app_input_decoration.dart';
 import '../widgets/app_action_button.dart';
 import '../widgets/category_pill.dart';
@@ -60,7 +62,16 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
+  ThemeController? _fallbackThemeController;
   String _searchQuery = '';
+
+  /// Reuse one managed controller instead of creating a detached one whenever
+  /// HomeScreen is constructed without an injected controller.
+  ThemeController get appThemeController {
+    final controller = widget.themeController;
+    if (controller != null) return controller;
+    return _fallbackThemeController ??= ThemeController()..loadSettings();
+  }
 
   List<_SearchableItem>? _cachedItems;
   String? _cachedLanguageCode;
@@ -79,6 +90,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void dispose() {
     _searchController.dispose();
+    _fallbackThemeController?.dispose();
     super.dispose();
   }
 
@@ -397,8 +409,17 @@ class _HomeScreenState extends State<HomeScreen> {
           AppActionButton(
             icon: Icons.refresh,
             tooltip: l10n.reset_app,
-            onTap: () {
+            onTap: () async {
               _clearSearch();
+              // Actually reload every locally persisted store so the
+              // "data refreshed" confirmation is truthful.
+              await Future.wait([
+                HistoryService().init(),
+                CustomUnitsService().init(),
+                (widget.localeController ?? LocaleController()).loadSettings(),
+                appThemeController.loadSettings(),
+              ]);
+              if (!mounted) return;
               ScaffoldMessenger.of(context).showSnackBar(
                 SnackBar(
                   content: Text(l10n.app_data_refreshed),
@@ -421,7 +442,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icons.settings_outlined,
             tooltip: l10n.settings,
             onTap: () {
-              final controller = widget.themeController ?? ThemeController();
+              final controller = appThemeController;
               Navigator.push(
                 context,
                 MaterialPageRoute(

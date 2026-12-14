@@ -39,6 +39,7 @@ class _CircularSideScreenState extends State<CircularSideScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _convert(saveToHistory: false);
       });
     }
@@ -54,23 +55,31 @@ class _CircularSideScreenState extends State<CircularSideScreen> {
     final l10n = context.l10n;
 
     final landAmount = double.tryParse(_amountController.text.trim()) ?? 0.0;
-    if (landAmount <= 0) {
+    if (!landAmount.isFinite || landAmount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_amount_of_land)),
       );
       return;
     }
 
-    final result = _calc.calculateCircularDimensions(
-      landAmount: landAmount,
-      landUnit: _selectedLandUnit,
-      l10n: l10n,
-    );
+    final SideCalculationResult result;
+    try {
+      result = _calc.calculateCircularDimensions(
+        landAmount: landAmount,
+        landUnit: _selectedLandUnit,
+        l10n: l10n,
+      );
+    } catch (_) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.calculation_error)),
+      );
+      return;
+    }
 
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_circular_dimensions_calculation,
           category: 'Side Calculation',
           screenType: 'circular_side',

@@ -41,6 +41,7 @@ class _CircularScreenState extends State<CircularScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -58,25 +59,27 @@ class _CircularScreenState extends State<CircularScreen> {
     final primaryVal = double.tryParse(_radiusController.text.trim()) ?? 0.0;
     final inchVal = double.tryParse(_radiusInchController.text.trim()) ?? 0.0;
 
-    if (primaryVal <= 0 && inchVal <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.please_enter_valid_radius)),
-      );
-      return;
-    }
-
     final radiusFeet = _calc.parseLengthToFeet(
       primaryValue: primaryVal,
       inches: inchVal,
       unit: _selectedUnit,
     );
 
+    // Validate the converted length so negative/Nan/infinite input cannot be
+    // squared into a plausible-looking area.
+    if (!radiusFeet.isFinite || radiusFeet <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.please_enter_valid_radius)),
+      );
+      return;
+    }
+
     final result = _calc.calculateCircularArea(radiusFeet, l10n: l10n);
 
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_circular_plot,
           category: 'Amount of Land',
           screenType: 'circular_area',

@@ -52,6 +52,7 @@ class _HeightBasedScreenState extends State<HeightBasedScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -86,7 +87,8 @@ class _HeightBasedScreenState extends State<HeightBasedScreen> {
       unit: _heightUnit,
     );
 
-    if (baseFeet <= 0 || heightFeet <= 0) {
+    if (!baseFeet.isFinite || !heightFeet.isFinite ||
+        baseFeet <= 0 || heightFeet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_base_height)),
       );
@@ -102,7 +104,7 @@ class _HeightBasedScreenState extends State<HeightBasedScreen> {
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_height_based_triangle,
           category: 'Amount of Land',
           screenType: 'height_based_triangle',

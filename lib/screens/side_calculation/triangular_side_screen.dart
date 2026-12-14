@@ -52,6 +52,7 @@ class _TriangularSideScreenState extends State<TriangularSideScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _convert(saveToHistory: false);
       });
     }
@@ -72,7 +73,7 @@ class _TriangularSideScreenState extends State<TriangularSideScreen> {
     final sideVal = double.tryParse(_sideController.text.trim()) ?? 0.0;
     final inchVal = double.tryParse(_sideInchController.text.trim()) ?? 0.0;
 
-    if (landAmount <= 0) {
+    if (!landAmount.isFinite || landAmount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_amount_of_land)),
       );
@@ -85,7 +86,7 @@ class _TriangularSideScreenState extends State<TriangularSideScreen> {
       unit: _selectedLinearUnit,
     );
 
-    if (sideFeet <= 0) {
+    if (!sideFeet.isFinite || sideFeet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_base_or_height)),
       );
@@ -103,7 +104,7 @@ class _TriangularSideScreenState extends State<TriangularSideScreen> {
       if (saveToHistory) {
         _history.addRecord(
           HistoryRecord(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            id: HistoryRecord.generateId(),
             title: l10n.history_title_triangular_side_calculation,
             category: 'Side Calculation',
             screenType: 'triangular_side',
@@ -131,9 +132,9 @@ class _TriangularSideScreenState extends State<TriangularSideScreen> {
         title: l10n.triangular_calculated_dimension,
         result: result,
       );
-    } catch (e) {
+    } catch (_) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString())),
+        SnackBar(content: Text(l10n.calculation_error)),
       );
     }
   }

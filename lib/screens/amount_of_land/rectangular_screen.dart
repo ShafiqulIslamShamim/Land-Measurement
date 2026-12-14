@@ -53,6 +53,7 @@ class _RectangularScreenState extends State<RectangularScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -86,7 +87,8 @@ class _RectangularScreenState extends State<RectangularScreen> {
       unit: _widthUnit,
     );
 
-    if (lengthFeet <= 0 || widthFeet <= 0) {
+    if (!lengthFeet.isFinite || !widthFeet.isFinite ||
+        lengthFeet <= 0 || widthFeet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_length_width)),
       );
@@ -98,7 +100,7 @@ class _RectangularScreenState extends State<RectangularScreen> {
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_rectangular_plot,
           category: 'Amount of Land',
           screenType: 'rectangular',

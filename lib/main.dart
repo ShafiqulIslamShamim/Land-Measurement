@@ -20,6 +20,7 @@ import 'services/shortcut_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
 
   // Firebase must be initialized before any analytics/crashlytics call.
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -208,12 +209,9 @@ class _LandMeasurementAppState extends State<LandMeasurementApp> {
                   AppThemeMode.dark => true,
                 };
 
-                final surfaceColor = isDark
-                    ? (isAmoled ? Colors.black : effectiveDarkScheme.surface)
-                    : lightScheme.surface;
-
                 final systemUiStyle = SystemUiOverlayStyle(
-                  systemNavigationBarColor: surfaceColor,
+                  systemNavigationBarColor: Colors.transparent,
+                  systemNavigationBarDividerColor: Colors.transparent,
                   systemNavigationBarIconBrightness: isDark
                       ? Brightness.light
                       : Brightness.dark,

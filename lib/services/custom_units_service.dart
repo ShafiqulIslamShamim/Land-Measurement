@@ -72,7 +72,10 @@ class CustomUnitsService extends ChangeNotifier {
   Future<void> init() async {
     try {
       final prefs = await _prefs();
-      bool changed = false;
+      // Clear first so a reload also drops overrides removed from storage.
+      _sqFeetOverrides.clear();
+      _displayUnits.clear();
+      bool changed = true;
 
       for (final unit in customizableUnits) {
         final savedSqFt = prefs.getDouble('$_sqFtPrefix${unit.name}');

@@ -39,6 +39,7 @@ class ResultModal {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       backgroundColor: Colors.transparent,
       builder: (sheetContext) {
         final colorScheme = Theme.of(sheetContext).colorScheme;

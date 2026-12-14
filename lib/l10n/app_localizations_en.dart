@@ -937,6 +937,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get number_error => 'Error';
 
   @override
+  String get calculation_error =>
+      'The calculation could not be completed. Please check your input.';
+
+  @override
   String get default_language_display => 'Default';
 
   @override

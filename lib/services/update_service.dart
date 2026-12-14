@@ -95,8 +95,9 @@ class UpdateService {
   }) async {
     final localized = _localizations(l10n);
     const storeName = 'Apple App Store';
-    final storeUrl =
-        'https://apps.apple.com/app/lookup?bundleId=$packageName';
+    // The lookup endpoint returns JSON, not an App Store product page. Fall
+    // back to a real store search so users never land on raw API output.
+    final storeUrl = 'https://apps.apple.com/us/search?term=Land%20Measurement';
 
     HttpClient? client;
     try {

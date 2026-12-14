@@ -64,6 +64,7 @@ class _SideBasedScreenState extends State<SideBasedScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -94,7 +95,8 @@ class _SideBasedScreenState extends State<SideBasedScreen> {
     final s2Feet = _calc.parseLengthToFeet(primaryValue: s2, inches: s2In, unit: _s2Unit);
     final s3Feet = _calc.parseLengthToFeet(primaryValue: s3, inches: s3In, unit: _s3Unit);
 
-    if (s1Feet <= 0 || s2Feet <= 0 || s3Feet <= 0) {
+    if (!s1Feet.isFinite || !s2Feet.isFinite || !s3Feet.isFinite ||
+        s1Feet <= 0 || s2Feet <= 0 || s3Feet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_sides)),
       );
@@ -112,7 +114,7 @@ class _SideBasedScreenState extends State<SideBasedScreen> {
       if (saveToHistory) {
         _history.addRecord(
           HistoryRecord(
-            id: DateTime.now().millisecondsSinceEpoch.toString(),
+            id: HistoryRecord.generateId(),
             title: l10n.history_title_heron_triangle,
             category: 'Amount of Land',
             screenType: 'side_based_triangle',
@@ -146,8 +148,13 @@ class _SideBasedScreenState extends State<SideBasedScreen> {
         result: result,
       );
     } catch (e) {
+      // ArgumentError carries an already-localized message from the service;
+      // never show a raw/unknown exception string to the user.
+      final message = e is ArgumentError
+          ? e.message.toString()
+          : l10n.calculation_error;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(e.toString().replaceAll('Exception: ', '').replaceAll('ArgumentError: ', ''))),
+        SnackBar(content: Text(message)),
       );
     }
   }

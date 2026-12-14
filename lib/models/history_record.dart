@@ -1,4 +1,14 @@
+import 'dart:math' as math;
+
 class HistoryRecord {
+  static final math.Random _idRandom = math.Random();
+
+  /// A timestamp alone is not unique: two records created in the same
+  /// millisecond previously shared an id and were deleted together.
+  static String generateId() =>
+      '${DateTime.now().microsecondsSinceEpoch}_'
+      '${_idRandom.nextInt(1 << 31).toRadixString(36)}';
+
   final String id;
   final String title;
   final String category; // 'Amount of Land', 'Conversion', 'Side Calculation'

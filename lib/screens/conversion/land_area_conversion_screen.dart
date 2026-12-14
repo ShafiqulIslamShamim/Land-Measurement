@@ -39,6 +39,7 @@ class _LandAreaConversionScreenState extends State<LandAreaConversionScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -54,7 +55,7 @@ class _LandAreaConversionScreenState extends State<LandAreaConversionScreen> {
     final l10n = context.l10n;
 
     final amount = double.tryParse(_amountController.text.trim()) ?? 0.0;
-    if (amount <= 0) {
+    if (!amount.isFinite || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_amount)),
       );
@@ -70,7 +71,7 @@ class _LandAreaConversionScreenState extends State<LandAreaConversionScreen> {
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.land_area_conversion_title,
           category: 'Conversion',
           screenType: 'land_area_conversion',

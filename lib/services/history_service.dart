@@ -20,16 +20,16 @@ class HistoryService extends ChangeNotifier {
   Future<void> init() async {
     try {
       final prefs = await _prefs();
+      _records.clear();
       final jsonList = prefs.getStringList('calc_history');
       if (jsonList != null) {
-        _records.clear();
         for (final item in jsonList) {
           try {
             _records.add(HistoryRecord.fromJson(jsonDecode(item)));
           } catch (_) {}
         }
-        notifyListeners();
       }
+      notifyListeners();
     } catch (_) {}
   }
 

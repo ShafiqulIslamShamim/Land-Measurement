@@ -85,7 +85,15 @@ class CalculationService {
     required String label,
     required String formula,
     Map<String, String>? extra,
+    AppLocalizations? l10n,
   }) {
+    // double.floor() (used below) throws UnsupportedError for NaN/infinity.
+    // Reject non-finite lengths here so callers get a catchable ArgumentError
+    // instead of an app crash.
+    if (!feet.isFinite) {
+      throw ArgumentError(_localizations(l10n).calculation_error);
+    }
+
     final Map<LinearUnit, double> map = {};
     for (final unit in LinearUnit.values) {
       map[unit] = unit.fromFeet(feet);
@@ -165,6 +173,17 @@ class CalculationService {
     AppLocalizations? l10n,
   }) {
     final localized = _localizations(l10n);
+    // NaN slips past every comparison below, so reject non-finite and
+    // non-positive sides explicitly.
+    if (!sideAFeet.isFinite ||
+        !sideBFeet.isFinite ||
+        !sideCFeet.isFinite ||
+        sideAFeet <= 0 ||
+        sideBFeet <= 0 ||
+        sideCFeet <= 0) {
+      throw ArgumentError(localized.error_triangle_inequality);
+    }
+
     // Check triangle inequality
     if ((sideAFeet + sideBFeet <= sideCFeet) ||
         (sideAFeet + sideCFeet <= sideBFeet) ||
@@ -249,10 +268,16 @@ class CalculationService {
     AppLocalizations? l10n,
   }) {
     final localized = _localizations(l10n);
-    if (firstSideFeet <= 0) {
+    if (!firstSideFeet.isFinite || firstSideFeet <= 0) {
       throw ArgumentError(localized.error_first_side_positive);
     }
+    if (!landAmount.isFinite || landAmount <= 0) {
+      throw ArgumentError(localized.please_enter_valid_amount_of_land);
+    }
     final totalSqFeet = landUnit.toSqFeet(landAmount);
+    if (!totalSqFeet.isFinite) {
+      throw ArgumentError(localized.please_enter_valid_amount_of_land);
+    }
     final missingSideFeet = totalSqFeet / firstSideFeet;
     final formula = localized.formula_other_side(formatNumber(totalSqFeet), formatNumber(firstSideFeet), formatNumber(missingSideFeet));
 
@@ -260,6 +285,7 @@ class CalculationService {
       feet: missingSideFeet,
       label: localized.second_side_length_width,
       formula: formula,
+      l10n: localized,
     );
   }
 
@@ -273,7 +299,13 @@ class CalculationService {
     AppLocalizations? l10n,
   }) {
     final localized = _localizations(l10n);
+    if (!landAmount.isFinite || landAmount <= 0) {
+      throw ArgumentError(localized.please_enter_valid_amount_of_land);
+    }
     final totalSqFeet = landUnit.toSqFeet(landAmount);
+    if (!totalSqFeet.isFinite) {
+      throw ArgumentError(localized.please_enter_valid_amount_of_land);
+    }
     final radiusFeet = math.sqrt(totalSqFeet / math.pi);
     final diameterFeet = 2 * radiusFeet;
     final circumferenceFeet = 2 * math.pi * radiusFeet;
@@ -288,6 +320,7 @@ class CalculationService {
         'Diameter': '${formatNumber(diameterFeet)} ft (${formatNumber(LinearUnit.meter.fromFeet(diameterFeet))} m)',
         'Circumference': '${formatNumber(circumferenceFeet)} ft (${formatNumber(LinearUnit.meter.fromFeet(circumferenceFeet))} m)',
       },
+      l10n: localized,
     );
   }
 
@@ -300,10 +333,16 @@ class CalculationService {
     AppLocalizations? l10n,
   }) {
     final localized = _localizations(l10n);
-    if (knownDimensionFeet <= 0) {
+    if (!knownDimensionFeet.isFinite || knownDimensionFeet <= 0) {
       throw ArgumentError(localized.error_dimension_positive);
     }
+    if (!landAmount.isFinite || landAmount <= 0) {
+      throw ArgumentError(localized.please_enter_valid_amount_of_land);
+    }
     final totalSqFeet = landUnit.toSqFeet(landAmount);
+    if (!totalSqFeet.isFinite) {
+      throw ArgumentError(localized.please_enter_valid_amount_of_land);
+    }
     final missingFeet = (2.0 * totalSqFeet) / knownDimensionFeet;
     final formula = localized.formula_missing_side(formatNumber(totalSqFeet), formatNumber(knownDimensionFeet), formatNumber(missingFeet));
 
@@ -311,6 +350,7 @@ class CalculationService {
       feet: missingFeet,
       label: localized.calculated_height_base,
       formula: formula,
+      l10n: localized,
     );
   }
 }

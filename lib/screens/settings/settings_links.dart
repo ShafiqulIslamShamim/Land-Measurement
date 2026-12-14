@@ -2,14 +2,32 @@ import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../../l10n/app_localizations.dart';
 import '../../l10n/l10n_ext.dart';
 
 /// Opens a URL in an external browser.
 Future<void> openUrl(BuildContext context, String urlString) async {
-  final l10n = context.l10n;
+  // Resolve localizations before any await, and tolerate an already
+  // deactivated context (a caller may dismiss its dialog first).
+  AppLocalizations l10n;
   try {
-    final uri = Uri.parse(urlString);
+    l10n = context.l10n;
+  } catch (_) {
+    return;
+  }
 
+  final uri = Uri.tryParse(urlString);
+  // Never hand an arbitrary scheme to the OS: store API responses and other
+  // external input may contain custom/market/javascript/file URLs.
+  if (uri == null || (uri.scheme != 'https' && uri.scheme != 'http')) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(l10n.could_not_open_link)));
+    }
+    return;
+  }
+
+  try {
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
       if (context.mounted) {
         ScaffoldMessenger.of(context)

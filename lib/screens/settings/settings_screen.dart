@@ -110,11 +110,18 @@ class _MainSettingsViewState extends State<MainSettingsView> {
               style: const TextStyle(fontWeight: FontWeight.w600),
             ),
           ),
-          body: Stack(
-            children: [
-              ListView(
-                padding: EdgeInsets.zero,
+          body: Builder(
+            builder: (context) {
+              final padding = MediaQuery.paddingOf(context);
+              return Stack(
                 children: [
+                  ListView(
+                    padding: EdgeInsets.only(
+                      left: padding.left,
+                      right: padding.right,
+                      bottom: padding.bottom,
+                    ),
+                    children: [
                   const SizedBox(height: 4),
 
                   SectionTitle(title: l10n.appearance),
@@ -254,29 +261,37 @@ class _MainSettingsViewState extends State<MainSettingsView> {
               ),
 
               if (showNewsDialog)
-                NewsUpdatesDialog(
-                  onDismiss: () {
-                    setState(() {
-                      showNewsDialog = false;
-                    });
-                  },
-                  onFacebookClick: () => openUrl(
-                    context,
-                    'https://www.facebook.com/profile.php?id=61565454281998',
+                SafeArea(
+                  top: false,
+                  child: NewsUpdatesDialog(
+                    onDismiss: () {
+                      setState(() {
+                        showNewsDialog = false;
+                      });
+                    },
+                    onFacebookClick: () => openUrl(
+                      context,
+                      'https://www.facebook.com/profile.php?id=61565454281998',
+                    ),
+                    onGithubClick: () =>
+                        openUrl(context, 'https://github.com/ShafiqulIslamShamim/'),
                   ),
-                  onGithubClick: () =>
-                      openUrl(context, 'https://github.com/ShafiqulIslamShamim/'),
                 ),
 
               if (showUpdateDialog)
-                CheckUpdateDialog(
-                  onDismiss: () {
-                    setState(() {
-                      showUpdateDialog = false;
-                    });
-                  },
+                SafeArea(
+                  top: false,
+                  child: CheckUpdateDialog(
+                    onDismiss: () {
+                      setState(() {
+                        showUpdateDialog = false;
+                      });
+                    },
+                  ),
                 ),
             ],
+          );
+            },
           ),
         );
       },

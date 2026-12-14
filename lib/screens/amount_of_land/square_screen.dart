@@ -41,6 +41,7 @@ class _SquareScreenState extends State<SquareScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -58,25 +59,27 @@ class _SquareScreenState extends State<SquareScreen> {
     final primaryVal = double.tryParse(_lengthController.text.trim()) ?? 0.0;
     final inchVal = double.tryParse(_inchController.text.trim()) ?? 0.0;
 
-    if (primaryVal <= 0 && inchVal <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(l10n.please_enter_valid_length)),
-      );
-      return;
-    }
-
     final sideFeet = _calc.parseLengthToFeet(
       primaryValue: primaryVal,
       inches: inchVal,
       unit: _selectedUnit,
     );
 
+    // Check the converted value, not just the raw fields: a negative primary
+    // plus a positive inch value used to pass the old `<= 0 && <= 0` guard.
+    if (!sideFeet.isFinite || sideFeet <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(l10n.please_enter_valid_length)),
+      );
+      return;
+    }
+
     final result = _calc.calculateSquareArea(sideFeet, l10n: l10n);
 
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_square_plot,
           category: 'Amount of Land',
           screenType: 'square',

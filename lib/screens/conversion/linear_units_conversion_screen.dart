@@ -41,6 +41,7 @@ class _LinearUnitsConversionScreenState extends State<LinearUnitsConversionScree
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _convert(saveToHistory: false);
       });
     }
@@ -59,7 +60,15 @@ class _LinearUnitsConversionScreenState extends State<LinearUnitsConversionScree
     final primaryVal = double.tryParse(_valueController.text.trim()) ?? 0.0;
     final inchVal = double.tryParse(_inchController.text.trim()) ?? 0.0;
 
-    if (primaryVal <= 0 && inchVal <= 0) {
+    final totalFeet = _calc.parseLengthToFeet(
+      primaryValue: primaryVal,
+      inches: inchVal,
+      unit: _selectedUnit,
+    );
+
+    // Validate the combined length: `-5 ft + 6 in` and `1e400` must be
+    // rejected instead of being converted/saved as valid results.
+    if (!totalFeet.isFinite || totalFeet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_length)),
       );
@@ -75,7 +84,7 @@ class _LinearUnitsConversionScreenState extends State<LinearUnitsConversionScree
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_linear_units_conversion,
           category: 'Conversion',
           screenType: 'linear_units_conversion',

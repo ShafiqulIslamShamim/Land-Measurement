@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../../controllers/locale_controller.dart';
@@ -186,10 +188,12 @@ class _CheckUpdateDialogState extends State<CheckUpdateDialog> {
                         style: const TextStyle(fontWeight: FontWeight.bold),
                       ),
                       onPressed: () {
-                        widget.onDismiss();
-                        if (updateResult?.downloadUrl != null) {
-                          openUrl(context, updateResult!.downloadUrl!);
+                        final url = updateResult?.downloadUrl;
+                        if (url != null) {
+                          // Resolve the still-mounted context before dismissing.
+                          unawaited(openUrl(context, url));
                         }
+                        widget.onDismiss();
                       },
                     ),
                   ),

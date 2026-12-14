@@ -321,6 +321,7 @@
   "@update_newer_version_available": {"placeholders": {"version": {"type": "String"}, "store": {"type": "String"}}},
   "update_unexpected_error": "আপডেট চেক করতে সমস্যা হয়েছে। অনুগ্রহ করে পরে আবার চেষ্টা করুন।",
   "number_error": "ত্রুটি",
+  "calculation_error": "হিসাবটি সম্পন্ন করা যায়নি। অনুগ্রহ করে ইনপুট পরীক্ষা করুন।",
   "default_language_display": "ডিফল্ট (Default)",
   "unit_inch": "ইঞ্চি",
   "unit_foot": "ফুট",

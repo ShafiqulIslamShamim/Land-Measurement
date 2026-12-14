@@ -66,6 +66,7 @@ class _ScaleneScreenState extends State<ScaleneScreen> {
         }
       }
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
         _calculate(saveToHistory: false);
       });
     }
@@ -118,7 +119,17 @@ class _ScaleneScreenState extends State<ScaleneScreen> {
       unit: _widthUnit,
     );
 
-    if ((l1Feet <= 0 && l2Feet <= 0) || (w1Feet <= 0 && w2Feet <= 0)) {
+    // Every side must be a finite, positive length. The old paired `&&` guard
+    // let a negative value through, which was then silently replaced by its
+    // counterpart while the history details still used the rejected number.
+    if (!l1Feet.isFinite ||
+        !l2Feet.isFinite ||
+        !w1Feet.isFinite ||
+        !w2Feet.isFinite ||
+        l1Feet <= 0 ||
+        l2Feet <= 0 ||
+        w1Feet <= 0 ||
+        w2Feet <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(l10n.please_enter_valid_lengths_widths)),
       );
@@ -126,17 +137,17 @@ class _ScaleneScreenState extends State<ScaleneScreen> {
     }
 
     final result = _calc.calculateScaleneArea(
-      length1Feet: l1Feet > 0 ? l1Feet : l2Feet,
-      length2Feet: l2Feet > 0 ? l2Feet : l1Feet,
-      width1Feet: w1Feet > 0 ? w1Feet : w2Feet,
-      width2Feet: w2Feet > 0 ? w2Feet : w1Feet,
+      length1Feet: l1Feet,
+      length2Feet: l2Feet,
+      width1Feet: w1Feet,
+      width2Feet: w2Feet,
       l10n: l10n,
     );
 
     if (saveToHistory) {
       _history.addRecord(
         HistoryRecord(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          id: HistoryRecord.generateId(),
           title: l10n.history_title_scalene_plot,
           category: 'Amount of Land',
           screenType: 'scalene',

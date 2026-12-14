@@ -40,12 +40,22 @@ class ShortcutService {
     });
   }
 
-  void handleShortcut(String shortcut) {
+  void handleShortcut(String shortcut, {int attempts = 0}) {
     final nav = navigatorKey.currentState;
     if (nav == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => handleShortcut(shortcut));
+      // Retry briefly for a cold-start shortcut, but never schedule a callback
+      // on every frame forever if the navigator never attaches.
+      if (attempts >= 120) return;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        handleShortcut(shortcut, attempts: attempts + 1);
+      });
       return;
     }
+
+    // init() registers the handler only after the controller is set. Without
+    // it we would build a detached, un-loaded and never-disposed controller.
+    final controller = themeController;
+    if (controller == null) return;
 
     final normalized = shortcut.replaceAll('/', '').toLowerCase().trim();
 
@@ -54,9 +64,7 @@ class ShortcutService {
       nav.popUntil((route) => route.isFirst);
       nav.push(
         MaterialPageRoute(
-          builder: (_) => SettingsScreen(
-            themeController: themeController ?? ThemeController(),
-          ),
+          builder: (_) => SettingsScreen(themeController: controller),
         ),
       );
     } else if (normalized == 'main' || normalized == 'home') {

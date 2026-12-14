@@ -1742,6 +1742,12 @@ abstract class AppLocalizations {
   /// **'Error'**
   String get number_error;
 
+  /// No description provided for @calculation_error.
+  ///
+  /// In en, this message translates to:
+  /// **'The calculation could not be completed. Please check your input.'**
+  String get calculation_error;
+
   /// No description provided for @default_language_display.
   ///
   /// In en, this message translates to:

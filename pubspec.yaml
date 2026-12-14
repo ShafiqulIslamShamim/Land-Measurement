@@ -1,7 +1,7 @@
 name: land_measurement
 description: "Professional Land Measurement & Land Surveying Calculator App."
 publish_to: "none"
-version: 2.7.1+18
+version: 2.7.2+19
 
 environment:
   sdk: ">=3.0.0 <4.0.0"
