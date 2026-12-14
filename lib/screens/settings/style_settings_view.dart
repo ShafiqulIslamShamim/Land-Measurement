@@ -98,14 +98,8 @@ class StyleSettingsView extends StatelessWidget {
             (mode: AppThemeMode.dark, label: l10n.theme_dark),
           ];
 
-          final padding = MediaQuery.paddingOf(context);
-
           return ListView(
-            padding: EdgeInsets.only(
-              left: padding.left,
-              right: padding.right,
-              bottom: padding.bottom,
-            ),
+            padding: EdgeInsets.zero,
             children: [
               const SizedBox(height: 8),
               Padding(
